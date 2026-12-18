@@ -352,7 +352,7 @@ input:focus, textarea:focus{
 #sendStatus{color:#165844;font-size:15px;flex:1 1 230px}
 #sendStatus:empty{display:none}
 </style>
-<link rel="preconnect" href="https://formsubmit.co" />
+<link rel="preconnect" href="https://api.web3forms.com" crossorigin />
 </head>
 
 <body>
@@ -435,13 +435,11 @@ input:focus, textarea:focus{
 
   <div class="panel" id="messagePanel">
     <div class="section-title">Send a Message</div>
-    <div class="note">Complete the verification on FormSubmit to send your message. If the form is unavailable, use the email links above.</div>
+    <div class="note">Your name and message are required. The subject is optional.</div>
 
-    <form class="form" id="contactForm" action="https://formsubmit.co/nidalsaid@gmail.com" method="POST">
-      <input type="hidden" name="_next" value="https://nidalalsaid.github.io/contact.html?sent=1" />
-      <input type="hidden" name="_subject" value="New message from nidalalsaid.github.io" />
-      <input type="hidden" name="_template" value="table" />
-      <input type="text" name="_honey" style="display:none" tabindex="-1" autocomplete="off" />
+    <form class="form" id="contactForm" action="https://api.web3forms.com/submit" method="POST">
+      <input type="hidden" name="access_key" value="92288baf-e889-422a-b215-9d955ad70b31" />
+      <input type="checkbox" name="botcheck" style="display:none" tabindex="-1" autocomplete="off" />
       <div class="field">
         <label for="name">Name</label>
         <input id="name" type="text" name="name" autocomplete="name" required />
@@ -472,45 +470,50 @@ input:focus, textarea:focus{
 <script>
   const contact = document.getElementById("contactForm");
   const sendButton = document.getElementById("sendButton");
-  const sendStatus = document.getElementById("sendStatus");
-  let pendingTimer;
+  const statusText = document.getElementById("sendStatus");
+  const notice = document.getElementById("sentNotice");
+  const panel = document.getElementById("messagePanel");
 
-  function resetSending() {
-    clearTimeout(pendingTimer);
-    sendButton.disabled = false;
-    sendButton.textContent = "Send Message";
-    sendStatus.textContent = "";
-  }
-
-  contact.addEventListener("submit", event => {
-    if (sendButton.disabled) {
-      event.preventDefault();
-      return;
-    }
+  contact.addEventListener("submit", async event => {
+    event.preventDefault();
+    if (sendButton.disabled) return;
+    const data = new FormData(contact);
+    if (!data.get("subject").trim()) data.set("subject", "New message from nidalalsaid.github.io");
     sendButton.disabled = true;
-    sendButton.textContent = "Connecting…";
-    sendStatus.textContent = "Opening FormSubmit. Complete the verification there to send your message.";
-    pendingTimer = setTimeout(() => {
-      sendStatus.textContent = "Still waiting for FormSubmit. Please keep this page open until verification appears.";
-    }, 8000);
-  });
-  window.addEventListener("pageshow", resetSending);
-  contact.addEventListener("input", resetSending);
-  document.addEventListener("keydown", event => {
-    if (event.key === "Escape") resetSending();
+    sendButton.textContent = "Sending…";
+    statusText.textContent = "Sending your message…";
+    const controller = new AbortController();
+    const timer = setTimeout(() => controller.abort(), 30000);
+    try {
+      const response = await fetch(contact.action, {
+        method: "POST",
+        headers: { Accept: "application/json" },
+        body: data,
+        signal: controller.signal
+      });
+      const result = await response.json();
+      if (!response.ok || result.success !== true) throw new Error("Submission not confirmed");
+      contact.reset();
+      statusText.textContent = "";
+      panel.hidden = true;
+      notice.hidden = false;
+      notice.focus();
+      notice.scrollIntoView({ block: "center" });
+    } catch {
+      statusText.textContent = "We couldn’t confirm that your message was sent. Your text is still here. You can also use the email links above.";
+    } finally {
+      clearTimeout(timer);
+      sendButton.disabled = false;
+      sendButton.textContent = "Send Message";
+    }
   });
 
-
-  const returnUrl = new URL(window.location.href);
-  if (returnUrl.searchParams.get("sent") === "1") {
-    const notice = document.getElementById("sentNotice");
-    document.getElementById("messagePanel").hidden = true;
-    notice.hidden = false;
-    notice.focus({preventScroll: true});
-    notice.scrollIntoView({block: "center"});
-    returnUrl.searchParams.delete("sent");
-    history.replaceState(null, "", returnUrl.href);
-  }
+  notice.querySelector("a").addEventListener("click", event => {
+    event.preventDefault();
+    notice.hidden = true;
+    panel.hidden = false;
+    document.getElementById("name").focus();
+  });
 </script>
 </body>
 </html>
