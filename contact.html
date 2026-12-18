@@ -427,18 +427,14 @@ input:focus, textarea:focus{
       </div>
 
       <div class="field">
-        <label for="email">Email</label>
-        <input id="email" type="email" name="email" autocomplete="email" required />
-      </div>
-
-      <div class="field">
         <label for="subject">Subject</label>
         <input id="subject" type="text" name="subject" />
       </div>
 
       <div class="field">
         <label for="message">Message</label>
-        <textarea id="message" name="message" rows="6" required></textarea>
+        <div class="note" id="replyHint">If you’d like a reply, include your email address in your message.</div>
+        <textarea aria-describedby="replyHint" id="message" name="message" rows="6" required></textarea>
       </div>
 
       <div class="actions">
