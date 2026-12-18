@@ -348,7 +348,11 @@ input:focus, textarea:focus{
 .sent-notice h2{margin:0;font-size:1.5rem}
 .sent-notice p{margin:8px 0 16px}
 .sent-notice a{color:inherit;font-weight:700}
+.btn:disabled{background:#286653;cursor:wait}
+#sendStatus{color:#165844;font-size:15px;flex:1 1 230px}
+#sendStatus:empty{display:none}
 </style>
+<link rel="preconnect" href="https://formsubmit.co" />
 </head>
 
 <body>
@@ -455,7 +459,8 @@ input:focus, textarea:focus{
       </div>
 
       <div class="actions">
-        <button type="submit" class="btn">Send Message</button>
+        <button type="submit" class="btn" id="sendButton">Send Message</button>
+        <span id="sendStatus" role="status" aria-live="polite"></span>
       </div>
     </form>
   </div>
@@ -465,6 +470,37 @@ input:focus, textarea:focus{
 </div>
 
 <script>
+  const contact = document.getElementById("contactForm");
+  const sendButton = document.getElementById("sendButton");
+  const sendStatus = document.getElementById("sendStatus");
+  let pendingTimer;
+
+  function resetSending() {
+    clearTimeout(pendingTimer);
+    sendButton.disabled = false;
+    sendButton.textContent = "Send Message";
+    sendStatus.textContent = "";
+  }
+
+  contact.addEventListener("submit", event => {
+    if (sendButton.disabled) {
+      event.preventDefault();
+      return;
+    }
+    sendButton.disabled = true;
+    sendButton.textContent = "Connecting…";
+    sendStatus.textContent = "Opening FormSubmit. Complete the verification there to send your message.";
+    pendingTimer = setTimeout(() => {
+      sendStatus.textContent = "Still waiting for FormSubmit. Please keep this page open until verification appears.";
+    }, 8000);
+  });
+  window.addEventListener("pageshow", resetSending);
+  contact.addEventListener("input", resetSending);
+  document.addEventListener("keydown", event => {
+    if (event.key === "Escape") resetSending();
+  });
+
+
   const returnUrl = new URL(window.location.href);
   if (returnUrl.searchParams.get("sent") === "1") {
     const notice = document.getElementById("sentNotice");
