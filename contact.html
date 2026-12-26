@@ -351,6 +351,40 @@ input:focus, textarea:focus{
 .btn:disabled{background:#286653;cursor:wait}
 #sendStatus{color:#165844;font-size:15px;flex:1 1 230px}
 #sendStatus:empty{display:none}
+
+/* Professional inquiry form */
+.form{max-width:none;margin-top:22px}
+.form-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:18px 22px}
+.form-grid .field{margin:0;min-width:0}
+.form-grid .wide{grid-column:1/-1}
+.form-grid label{font-size:14px;font-weight:700}
+.required-mark{color:#9d3b36;margin-left:3px}
+.optional{color:var(--muted);font-weight:400;font-size:12px;margin-left:4px}
+.form-grid input,.form-grid select,.form-grid textarea{
+  display:block;width:100%;margin-top:7px;padding:13px 14px;border:1px solid #cfd9e0;
+  border-radius:10px;background:#fff;color:var(--text);font:inherit;font-size:15px;line-height:1.45;
+}
+.form-grid select{min-height:48px}
+.form-grid input:focus,.form-grid textarea:focus,.form-grid select:focus{
+  border-color:var(--teal-dark);outline:3px solid rgba(92,168,147,.18);outline-offset:1px;box-shadow:none
+}
+.form-grid input::placeholder,.form-grid textarea::placeholder{color:#687887;opacity:1}
+.form-grid textarea{min-height:160px;resize:vertical}
+.field-hint{margin:6px 0 0;font-size:13px;color:var(--muted)}
+.message-meta{display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap;align-items:baseline}
+#messageCount{font-size:12px;color:var(--muted);font-variant-numeric:tabular-nums}
+.form-privacy{font-size:13px;color:var(--muted);margin:16px 0 0}
+.form .btn{min-height:46px;padding:11px 22px;background:#397966}
+.form .btn:hover{background:#286653}
+.form .btn:focus-visible{outline:3px solid var(--teal);outline-offset:3px}
+.form .btn:disabled{background:#286653;cursor:wait}
+@media(max-width:620px){
+  .form-grid{grid-template-columns:1fr;gap:16px}
+  .panel{padding:20px}
+  .form .btn{width:100%}
+  .form .actions{align-items:stretch}
+}
+
 </style>
 <link rel="preconnect" href="https://api.web3forms.com" crossorigin />
 </head>
@@ -362,11 +396,11 @@ input:focus, textarea:focus{
      <div class="topnav" aria-label="Primary navigation">
   <a href="index.html">Home</a>
   <a href="about.html">About</a>
-  <a class="active" href="books.html">Books</a>
+  <a href="books.html">Books</a>
   <a href="research.html">Research</a>
   <a href="ai-media-technologies.html">AI & Media</a>
   <a href="ip.html">Intellectual Property</a>
-  <a href="contact.html">Contact</a>
+  <a class="active" href="contact.html" aria-current="page">Contact</a>
 </div>
     
     <a class="cvbtn" href="cv.pdf" download>Download CV</a>
@@ -398,7 +432,7 @@ input:focus, textarea:focus{
 
   <div class="panel">
     <div class="section-title">Contact Details</div>
-    <div class="note">Preferred contact channel is email. The form is available for quick messages.</div>
+    <div class="note">You can contact me directly by email or use the inquiry form below.</div>
 
     <div class="grid">
       <div class="card" style="grid-column:1 / -1;">
@@ -435,29 +469,68 @@ input:focus, textarea:focus{
 
   <div class="panel" id="messagePanel">
     <div class="section-title">Send a Message</div>
-    <div class="note">Your name and message are required. The subject is optional.</div>
+    <div class="note">Tell me about your inquiry or proposed collaboration. Fields marked with an asterisk are required.</div>
 
     <form class="form" id="contactForm" action="https://api.web3forms.com/submit" method="POST">
       <input type="hidden" name="access_key" value="92288baf-e889-422a-b215-9d955ad70b31" />
       <input type="checkbox" name="botcheck" style="display:none" tabindex="-1" autocomplete="off" />
-      <div class="field">
-        <label for="name">Name</label>
-        <input id="name" type="text" name="name" autocomplete="name" required />
+      <input type="hidden" name="subject" value="Website inquiry | Dr. Nidal Al Said" />
+      <div class="form-grid">
+        <div class="field">
+          <label for="firstName">First Name<span class="required-mark" aria-hidden="true">*</span></label>
+          <input id="firstName" name="First Name" type="text" autocomplete="given-name" placeholder="e.g. John" required maxlength="80" />
+        </div>
+        <div class="field">
+          <label for="lastName">Last Name<span class="required-mark" aria-hidden="true">*</span></label>
+          <input id="lastName" name="Last Name" type="text" autocomplete="family-name" placeholder="e.g. Smith" required maxlength="80" />
+        </div>
+        <div class="field wide">
+          <label for="email">Email Address<span class="required-mark" aria-hidden="true">*</span></label>
+          <input id="email" name="email" type="email" autocomplete="email" placeholder="name@example.com" required maxlength="254" aria-describedby="emailHint" />
+          <p class="field-hint" id="emailHint">Used to reply to your inquiry.</p>
+        </div>
+        <div class="field">
+          <label for="organization">University / Organization<span class="optional">(optional)</span></label>
+          <input id="organization" name="Organization" type="text" autocomplete="organization" placeholder="Institution or company" maxlength="160" />
+        </div>
+        <div class="field">
+          <label for="position">Position<span class="optional">(optional)</span></label>
+          <input id="position" name="Position" type="text" autocomplete="organization-title" placeholder="e.g. Researcher" maxlength="120" />
+        </div>
+        <div class="field">
+          <label for="country">Country<span class="optional">(optional)</span></label>
+          <input id="country" name="Country" type="text" autocomplete="country-name" placeholder="Country of residence" maxlength="100" />
+        </div>
+        <div class="field">
+          <label for="phone">Phone Number<span class="optional">(optional)</span></label>
+          <input id="phone" name="Phone" type="tel" autocomplete="tel" placeholder="+971 50 123 4567" maxlength="40" aria-describedby="phoneHint" />
+          <p class="field-hint" id="phoneHint">Include your international country code.</p>
+        </div>
+        <div class="field wide">
+          <label for="reason">Reason for Contact<span class="required-mark" aria-hidden="true">*</span></label>
+          <select id="reason" name="Reason for Contact" required>
+            <option value="" disabled selected>Select a reason</option>
+            <option>Research Collaboration</option>
+            <option>Joint Publications</option>
+            <option>Academic Consultation</option>
+            <option>Industry Partnership</option>
+            <option>Speaking &amp; Workshops</option>
+            <option>Student Supervision</option>
+            <option>General Inquiry</option>
+          </select>
+        </div>
+        <div class="field wide">
+          <div class="message-meta">
+            <label for="message">Message<span class="required-mark" aria-hidden="true">*</span></label>
+            <span id="messageCount">2,000 characters remaining</span>
+          </div>
+          <textarea id="message" name="message" rows="6" maxlength="2000" required aria-describedby="messageCount" placeholder="Please describe your inquiry or proposed collaboration..."></textarea>
+        </div>
       </div>
-
-      <div class="field">
-        <label for="subject">Subject</label>
-        <input id="subject" type="text" name="subject" />
-      </div>
-
-      <div class="field">
-        <label for="message">Message</label>
-        <div class="note" id="replyHint">If you’d like a reply, include your email address in your message.</div>
-        <textarea aria-describedby="replyHint" id="message" name="message" rows="6" required></textarea>
-      </div>
+      <p class="form-privacy">Your details are sent through Web3Forms for the purpose of responding to your inquiry.</p>
 
       <div class="actions">
-        <button type="submit" class="btn" id="sendButton">Send Message</button>
+        <button type="submit" class="btn" id="sendButton">Submit Inquiry</button>
         <span id="sendStatus" role="status" aria-live="polite"></span>
       </div>
     </form>
@@ -474,11 +547,30 @@ input:focus, textarea:focus{
   const notice = document.getElementById("sentNotice");
   const panel = document.getElementById("messagePanel");
 
+  const message = document.getElementById("message");
+  const messageCount = document.getElementById("messageCount");
+  const updateCount = () => {
+    const remaining = message.maxLength - message.value.length;
+    messageCount.textContent = remaining.toLocaleString("en-US") + " characters remaining";
+  };
+  message.addEventListener("input", updateCount);
+  updateCount();
+
   contact.addEventListener("submit", async event => {
     event.preventDefault();
     if (sendButton.disabled) return;
     const data = new FormData(contact);
-    if (!data.get("subject").trim()) data.set("subject", "New message from nidalalsaid.github.io");
+    const firstName = String(data.get("First Name") || "").trim();
+    const lastName = String(data.get("Last Name") || "").trim();
+    const reason = String(data.get("Reason for Contact") || "").trim();
+    const messageText = String(data.get("message") || "").trim();
+    if (!firstName || !lastName || !messageText || !reason) {
+      statusText.textContent = "Please complete all required fields.";
+      return;
+    }
+    data.set("name", firstName + " " + lastName);
+    data.set("message", messageText);
+    data.set("subject", "Website inquiry | " + reason);
     sendButton.disabled = true;
     sendButton.textContent = "Sending…";
     statusText.textContent = "Sending your message…";
@@ -494,6 +586,7 @@ input:focus, textarea:focus{
       const result = await response.json();
       if (!response.ok || result.success !== true) throw new Error("Submission not confirmed");
       contact.reset();
+      updateCount();
       statusText.textContent = "";
       panel.hidden = true;
       notice.hidden = false;
@@ -504,7 +597,7 @@ input:focus, textarea:focus{
     } finally {
       clearTimeout(timer);
       sendButton.disabled = false;
-      sendButton.textContent = "Send Message";
+      sendButton.textContent = "Submit Inquiry";
     }
   });
 
@@ -512,7 +605,7 @@ input:focus, textarea:focus{
     event.preventDefault();
     notice.hidden = true;
     panel.hidden = false;
-    document.getElementById("name").focus();
+    document.getElementById("firstName").focus();
   });
 </script>
 </body>
